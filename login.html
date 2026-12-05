@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تسجيل الدخول وإنشاء حساب - SmartRx Clinic</title>
+  <style>
+    :root {
+      --bg-main: #f3f8fc;
+      --card-bg: #ffffff;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-soft: #e0f2fe;
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #dbeafe;
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --warn-border: #fcd34d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #e0f2fe 0%, #f3f8fc 55%, #ccfbf1 100%);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      color: var(--text-main);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 490px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(2, 132, 199, 0.1);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      font-weight: bold;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      color: var(--primary-dark);
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 9px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .mode-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+
+    .otp-box {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .otp-info {
+      font-size: 0.85rem;
+      color: var(--warn-text);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .otp-input {
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 8px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-secondary-inline {
+      margin-top: 8px;
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .msg-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .msg-err {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .msg-ok {
+      display: block;
+      background: var(--teal-soft);
+      color: #065f46;
+    }
+
+    .demo-note {
+      margin-top: 16px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-card">
+    <div class="brand">
+      <div class="brand-icon">+</div>
+      <div>
+        <h1>SmartRx Clinic</h1>
+        <p>منصة مفتوحة للأطباء، الصيادلة، والمرضى</p>
+      </div>
+    </div>
+
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" id="loginModeBtn">تسجيل الدخول</button>
+      <button type="button" class="mode-btn" id="registerModeBtn">إنشاء حساب جديد</button>
+    </div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="loginEmail">البريد الإلكتروني</label>
+        <input type="email" id="loginEmail" placeholder="name@example.com" required />
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">كلمة المرور</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="btn-submit">دخول</button>
+    </form>
+
+    <form id="registerForm" style="display:none;">
+      <div id="regDetailsStep">
+        <div class="form-group">
+          <label for="regRole">نوع الحساب</label>
+          <select id="regRole">
+            <option value="DOCTOR">طبيب (DOCTOR)</option>
+            <option value="PHARMACIST">صيدلي (PHARMACIST)</option>
+            <option value="PATIENT">مريض (PATIENT)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="regName">الاسم الكامل</label>
+          <input type="text" id="regName" placeholder="الاسم واللقب" required />
+        </div>
+        <div class="form-group">
+          <label for="regEmail">البريد الإلكتروني</label>
+          <input type="email" id="regEmail" placeholder="user@domain.com" required />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">كلمة المرور</label>
+          <input type="password" id="regPassword" placeholder="اختر كلمة مرور" required />
+        </div>
+
+        <div id="doctorFields">
+          <div class="form-group">
+            <label for="regSpec">التخصص الطبي</label>
+            <input type="text" id="regSpec" placeholder="مثال: طب عام، قلب، أطفال..." />
+          </div>
+          <div class="form-group">
+            <label for="regDocLicense">رقم الاعتماد / الترخيص</label>
+            <input type="text" id="regDocLicense" placeholder="مثال: DOC-5521" />
+          </div>
+        </div>
+
+        <div id="pharmacistFields" style="display:none;">
+          <div class="form-group">
+            <label for="regPhLicense">رقم اعتماد الصيدلي</label>
+            <input type="text" id="regPhLicense" placeholder="مثال: PH-8820" />
+          </div>
+        </div>
+
+        <div id="patientFields" style="display:none;">
+          <div class="form-group">
+            <label for="regDob">تاريخ الميلاد</label>
+            <input type="date" id="regDob" />
+          </div>
+          <div class="form-group">
+            <label for="regGender">الجنس</label>
+            <select id="regGender">
+              <option value="ذكر">ذكر</option>
+              <option value="أنثى">أنثى</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" class="btn-submit" id="sendOtpBtn">إرسال رمز التحقق (3 أرقام)</button>
+      </div>
+
+      <div class="otp-box" id="otpVerifyStep">
+        <div class="otp-info">
+          تم إرسال رمز تحقق مكوّن من 6 أرقام إلى بريدك الإلكتروني. تفقد صندوق الوارد أو الرسائل غير المرغوب فيها.
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label for="otpInput">أدخل رمز التحقق (6 أرقام)</label>
+          <input type="text" id="otpInput" class="otp-input" maxlength="6" pattern="\d{6}" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" />
+        </div>
+        <button type="submit" class="btn-submit" id="confirmRegisterBtn">تأكيد الرمز وإنشاء الحساب</button>
+        <button type="button" class="btn-secondary-inline" id="resendOtpBtn">إعادة إرسال رمز جديد</button>
+        <button type="button" class="btn-secondary-inline" id="backToDetailsBtn">تعديل بيانات الحساب</button>
+      </div>
+    </form>
+
+    <div id="authMsg" class="msg-box"></div>
+
+    <div class="demo-note">
+      حسابات أولية للتجربة السريعة (كلمة المرور: <b>123</b>):<br />
+      طبيب: <b>doctor1@smartrx.dz</b> • صيدلي: <b>pharmacist1@smartrx.dz</b> • مريض: <b>patient1@smartrx.dz</b> • مدير: <b>admin@smartrx.dz</b><br />
+      مريضة ثانية: <b>patient2@smartrx.dz</b> •
+      <a href="#" id="resetDemoLink" style="color:#0369a1;">إعادة ضبط البيانات التجريبية</a>
+    </div>
+  </div>
+
+  <script src="medications_catalog.js"></script>
+  <script src="data.js"></script>
+  <script>
+    loadSmartRxData();
+    document.getElementById("regDob").max = sxToday();
+
+    document.getElementById("resetDemoLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      if (confirm("سيتم مسح كل البيانات المحفوظة في هذا المتصفح وإرجاع البيانات التجريبية. متابعة؟")) {
+        resetSmartRxDemoData();
+        location.reload();
+      }
+    });
+
+    const API_BASE = ""; // نفس أصل الصفحة (شغّل: node server.js ثم افتح http://localhost:3000/login.html)
+    const loginModeBtn = document.getElementById("loginModeBtn");
+    const registerModeBtn = document.getElementById("registerModeBtn");
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const regRole = document.getElementById("regRole");
+    const authMsg = document.getElementById("authMsg");
+
+    const regDetailsStep = document.getElementById("regDetailsStep");
+    const otpVerifyStep = document.getElementById("otpVerifyStep");
+    const otpInput = document.getElementById("otpInput");
+
+    let pendingRegistration = null;
+
+    function showAuthMsg(text, isErr = false) {
+      authMsg.className = `msg-box ${isErr ? "msg-err" : "msg-ok"}`;
+      authMsg.textContent = text;
+    }
+
+    function clearAuthMsg() {
+      authMsg.className = "msg-box";
+      authMsg.textContent = "";
+    }
+
+    function resetRegistrationFlow() {
+      pendingRegistration = null;
+      otpInput.value = "";
+      otpVerifyStep.style.display = "none";
+      regDetailsStep.style.display = "block";
+    }
+
+    function redirectByRole(user) {
+      setSmartRxSession(user);
+      const routes = {
+        DOCTOR: "doctor.html",
+        PHARMACIST: "pharmacist.html",
+        PATIENT: "patient.html",
+        ADMINISTRATOR: "admin.html"
+      };
+      window.location.href = routes[user.role] || "login.html";
+    }
+
+    loginModeBtn.addEventListener("click", () => {
+      loginModeBtn.classList.add("active");
+      registerModeBtn.classList.remove("active");
+      loginForm.style.display = "block";
+      registerForm.style.display = "none";
+      resetRegistrationFlow();
+      clearAuthMsg();
+    });
+
+    registerModeBtn.addEventListener("click", () => {
+      registerModeBtn.classList.add("active");
+      loginModeBtn.classList.remove("active");
+      loginForm.style.display = "none";
+      registerForm.style.display = "block";
+      resetRegistrationFlow();
+      clearAuthMsg();
+    });
+
+    regRole.addEventListener("change", () => {
+      const r = regRole.value;
+      document.getElementById("doctorFields").style.display = r === "DOCTOR" ? "block" : "none";
+      document.getElementById("pharmacistFields").style.display = r === "PHARMACIST" ? "block" : "none";
+      document.getElementById("patientFields").style.display = r === "PATIENT" ? "block" : "none";
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+      const user = authenticateSmartRxUser(email, password);
+
+      if (!user) {
+        showAuthMsg("البريد الإلكتروني أو كلمة المرور غير صحيحة.", true);
+        return;
+      }
+      redirectByRole(user);
+    });
+
+    async function requestOtpFromServer() {
+      const role = regRole.value;
+      const fullName = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+
+      if (!fullName || !email || !password) {
+        showAuthMsg("يرجى ملء الاسم والبريد الإلكتروني وكلمة المرور أولاً.", true);
+        return;
+      }
+      if (password.length < 6) {
+        showAuthMsg("كلمة المرور يجب ألا تقل عن 6 أحرف.", true);
+        return;
+      }
+      const licenseValue = role === "DOCTOR"
+        ? document.getElementById("regDocLicense").value.trim()
+        : document.getElementById("regPhLicense").value.trim();
+      if ((role === "DOCTOR" || role === "PHARMACIST") && !licenseValue) {
+        showAuthMsg("رقم الترخيص المهني مطلوب للأطباء والصيادلة.", true);
+        return;
+      }
+      if (role === "PATIENT" && !document.getElementById("regDob").value) {
+        showAuthMsg("تاريخ الميلاد مطلوب للمريض.", true);
+        return;
+      }
+
+      const db = loadSmartRxData();
+      if (db.users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+        showAuthMsg("هذا البريد الإلكتروني مسجل مسبقاً.", true);
+        return;
+      }
+
+      pendingRegistration = {
+        role,
+        fullName,
+        email,
+        password,
+        specialization: role === "DOCTOR" ? document.getElementById("regSpec").value : "",
+        licenseNumber: role === "DOCTOR"
+          ? document.getElementById("regDocLicense").value
+          : document.getElementById("regPhLicense").value,
+        dateOfBirth: document.getElementById("regDob").value,
+        gender: document.getElementById("regGender").value
+      };
+
+      showAuthMsg("جاري إرسال رمز التحقق إلى بريدك الإلكتروني...");
+
+      try {
+        const resp = await fetch(`${API_BASE}/api/send-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        });
+        const data = await resp.json().catch(() => ({}));
+
+        if (!resp.ok || !data.ok) {
+          showAuthMsg(data.error || "تعذر إرسال رمز التحقق.", true);
+          return;
+        }
+
+        otpInput.value = "";
+        regDetailsStep.style.display = "none";
+        otpVerifyStep.style.display = "block";
+        showAuthMsg(data.devCode
+          ? `وضع التجربة (بدون SMTP): رمز التحقق هو ${data.devCode} — يظهر أيضاً في نافذة الخادم.`
+          : `تم إرسال رمز من 6 أرقام إلى ${email}. أدخل الرمز لتأكيد الحساب.`);
+      } catch (err) {
+        showAuthMsg("تعذر الاتصال بالخادم (node server.js). تأكد من تشغيله.", true);
+      }
+    }
+
+    document.getElementById("sendOtpBtn").addEventListener("click", requestOtpFromServer);
+    document.getElementById("resendOtpBtn").addEventListener("click", requestOtpFromServer);
+
+    document.getElementById("backToDetailsBtn").addEventListener("click", () => {
+      otpVerifyStep.style.display = "none";
+      regDetailsStep.style.display = "block";
+      clearAuthMsg();
+    });
+
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!pendingRegistration) {
+        showAuthMsg("يرجى إرسال رمز التحقق أولاً.", true);
+        return;
+      }
+
+      const enteredCode = otpInput.value.trim();
+      if (!/^\d{6}$/.test(enteredCode)) {
+        showAuthMsg("رمز التحقق يجب أن يتكون من 6 أرقام فقط.", true);
+        return;
+      }
+
+      try {
+        const resp = await fetch(`${API_BASE}/api/verify-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: pendingRegistration.email,
+            code: enteredCode
+          })
+        });
+        const data = await resp.json().catch(() => ({}));
+
+        if (!resp.ok || !data.ok || !data.verified) {
+          showAuthMsg(data.error || "رمز التحقق غير صحيح.", true);
+          return;
+        }
+
+        const res = registerSmartRxUser(pendingRegistration);
+        if (!res.ok) {
+          showAuthMsg(res.error, true);
+          resetRegistrationFlow();
+          return;
+        }
+
+        showAuthMsg(`تم التحقق بنجاح وإنشاء الحساب (${res.user.id}). جاري التوجيه...`);
+        const createdUser = res.user;
+        resetRegistrationFlow();
+        setTimeout(() => redirectByRole(createdUser), 500);
+      } catch (err) {
+        showAuthMsg("تعذر التحقق من الخادم (node server.js).", true);
+      }
+    });
+  </script>
+</body>
+</html>

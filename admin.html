@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فضاء مدير النظام - SmartRx Clinic</title>
+  <style>
+    :root {
+      --bg-main: #f3f8fc;
+      --card-bg: #ffffff;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-soft: #e0f2fe;
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #dbeafe;
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+      --danger-border: #fecaca;
+      --warn-bg: #fffbeb;
+      --warn-text: #b45309;
+      --warn-border: #fde68a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .topbar {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.12rem;
+      color: var(--primary-dark);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: bold;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .role-badge {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .logout-btn {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid #cbd5e1;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 22px auto;
+      padding: 0 20px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .stat-card span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .stat-card strong {
+      font-size: 1.35rem;
+      color: var(--primary-dark);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 18px rgba(2, 132, 199, 0.05);
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--primary-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .import-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+
+    th, td {
+      text-align: right;
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--primary-dark);
+    }
+
+    .badge-role {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-high {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-medium {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--teal-soft);
+      color: #065f46;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">+</div>
+      <span>SmartRx Clinic | فضاء مدير النظام</span>
+    </div>
+    <div class="nav-actions">
+      <span class="role-badge">مدير النظام (ADMINISTRATOR)</span>
+      <a href="login.html" class="logout-btn" onclick="localStorage.removeItem('smartrx_session')">تسجيل الخروج</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="tabs" id="adminTabs">
+      <button type="button" class="tab-btn active" data-tab="usersTab">الحسابات والملفات المسجلة (UC21)</button>
+      <button type="button" class="tab-btn" data-tab="drugsTab">قاعدة الأدوية والمواد (UC22)</button>
+      <button type="button" class="tab-btn" data-tab="interactionsTab">التفاعلات الدوائية (UC23)</button>
+    </div>
+
+    <section id="usersTab" class="tab-panel active">
+      <div class="card">
+        <div class="card-title">
+          <span>المستخدمون والملفات المسجلة في النظام (UC21)</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="userSearchInput" placeholder="بحث بالاسم أو المعرّف أو البريد..." style="width:240px;" />
+            <select id="roleFilterSelect" style="width:150px;">
+              <option value="ALL">كل الأدوار</option>
+              <option value="DOCTOR">أطباء (DOCTOR)</option>
+              <option value="PHARMACIST">صيادلة (PHARMACIST)</option>
+              <option value="PATIENT">مرضى (PATIENT)</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>المعرّف</th>
+              <th>الاسم</th>
+              <th>البريد الإلكتروني</th>
+              <th>تفاصيل إضافية</th>
+              <th>الدور</th>
+            </tr>
+          </thead>
+          <tbody id="accountsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="drugsTab" class="tab-panel">
+      <div class="card">
+        <div class="card-title">إدارة الأدوية والمواد الفعالة والجرعات المرجعية (UC22)</div>
+
+        <div class="import-box">
+          <div>
+            <strong>استيراد قائمة أدوية كبيرة (JSON أو CSV):</strong>
+            <span>الصيغة المتوقعة لـ CSV: <code>name,ingredients,maxDailyMg,classType</code> (أو مصفوفة JSON بنفس الحقول).</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="file" id="drugFileInput" accept=".json,.csv" style="width:auto; padding:6px;" />
+            <button type="button" class="btn btn-secondary" id="importDrugsBtn">استيراد الملف</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label for="drugNameInput">الاسم التجاري للدواء</label>
+            <input type="text" id="drugNameInput" placeholder="مثال: Augmentin 1g" />
+          </div>
+          <div>
+            <label for="ingredientInput">المواد الفعالة (مفصولة بفاصلة)</label>
+            <input type="text" id="ingredientInput" placeholder="Amoxicillin, Clavulanic Acid" />
+          </div>
+          <div>
+            <label for="maxDailyInput">الحد اليومي الأقصى (mg)</label>
+            <input type="number" id="maxDailyInput" min="0.001" step="any" placeholder="مثال: 3000" />
+          </div>
+          <div>
+            <label for="classSelect">الفئة العلاجية</label>
+            <select id="classSelect">
+              <option value="PENICILLIN">PENICILLIN</option>
+              <option value="NSAID">NSAID</option>
+              <option value="ANTICOAGULANT">ANTICOAGULANT</option>
+              <option value="ANALGESIC">ANALGESIC</option>
+              <option value="STATIN">STATIN</option>
+              <option value="BIGUANIDE">BIGUANIDE</option>
+              <option value="PPI">PPI</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="addDrugBtn">+ إضافة دواء</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>الاسم التجاري</th>
+              <th>المواد الفعالة</th>
+              <th>الحد اليومي</th>
+              <th>الفئة</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="drugsTableBody"></tbody>
+        </table>
+        <div id="drugsMsg" class="status-msg"></div>
+      </div>
+    </section>
+
+    <section id="interactionsTab" class="tab-panel">
+      <div class="card">
+        <div class="card-title">إدارة قاعدة التفاعلات الدوائية (UC23)</div>
+        <div class="form-grid">
+          <div>
+            <label for="ing1Input">المادة الفعالة 1</label>
+            <input type="text" id="ing1Input" placeholder="Warfarin" />
+          </div>
+          <div>
+            <label for="ing2Input">المادة الفعالة 2</label>
+            <input type="text" id="ing2Input" placeholder="Ibuprofen" />
+          </div>
+          <div>
+            <label for="interSeveritySelect">الخطورة</label>
+            <select id="interSeveritySelect">
+              <option value="HIGH">HIGH</option>
+              <option value="MEDIUM" selected>MEDIUM</option>
+            </select>
+          </div>
+          <div>
+            <label for="reasonInput">سبب أو وصف التفاعل</label>
+            <input type="text" id="reasonInput" placeholder="زيادة خطر النزيف" />
+          </div>
+          <button type="button" class="btn btn-primary" id="addInteractionBtn">+ إضافة تفاعل</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>المادة 1</th>
+              <th>المادة 2</th>
+              <th>الخطورة</th>
+              <th>الوصف</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="interactionsTableBody"></tbody>
+        </table>
+        <div id="interactionsMsg" class="status-msg"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="medications_catalog.js"></script>
+  <script src="data.js"></script>
+  <script>
+    let db = loadSmartRxData();
+    requireRole("ADMINISTRATOR");
+
+    const userSearchInput = document.getElementById("userSearchInput");
+    const roleFilterSelect = document.getElementById("roleFilterSelect");
+    const ROLE_LABELS = { DOCTOR: "DOCTOR", PHARMACIST: "PHARMACIST", PATIENT: "PATIENT" };
+    const DRUG_LIST_CAP = 300;
+
+    function showMsg(id, text) {
+      const el = document.getElementById(id);
+      el.style.display = "block";
+      el.textContent = text;
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function renderStats() {
+      db = loadSmartRxData();
+      const totalPharmacists = db.users.filter(u => u.role === "PHARMACIST").length;
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat-card"><span>إجمالي الأطباء</span><strong>${Object.keys(db.doctors).length}</strong></div>
+        <div class="stat-card"><span>إجمالي الصيادلة</span><strong>${totalPharmacists}</strong></div>
+        <div class="stat-card"><span>إجمالي المرضى</span><strong>${Object.keys(db.patients).length}</strong></div>
+        <div class="stat-card"><span>إجمالي الأدوية</span><strong>${db.medications.length}</strong></div>
+      `;
+    }
+
+    /* ---------- الحسابات ---------- */
+    function renderAccounts() {
+      db = loadSmartRxData();
+      const q = userSearchInput.value.trim().toLowerCase();
+      const roleFilter = roleFilterSelect.value;
+      const list = db.users.filter(u => {
+        if (u.role === "ADMINISTRATOR") return false;
+        if (roleFilter !== "ALL" && u.role !== roleFilter) return false;
+        if (!q) return true;
+        return u.fullName.toLowerCase().includes(q) || u.id.toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
+      });
+
+      const tbody = document.getElementById("accountsTableBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b;">لا توجد حسابات مطابقة للبحث</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.slice(0, 200).map(u => {
+        let extra = "-";
+        if (u.role === "DOCTOR") extra = `تخصص: ${u.specialization || "طب عام"} • ترخيص: ${u.licenseNumber || "-"}`;
+        else if (u.role === "PHARMACIST") extra = `اعتماد: ${u.licenseNumber || "-"}`;
+        else if (u.role === "PATIENT") extra = `ميلاد: ${u.dateOfBirth || "-"} (${u.gender || ""})`;
+        return `
+          <tr>
+            <td><strong>${esc(u.id)}</strong></td>
+            <td>${esc(u.fullName)}</td>
+            <td>${esc(u.email)}</td>
+            <td>${esc(extra)}</td>
+            <td><span class="badge-role">${esc(ROLE_LABELS[u.role] || u.role)}</span>
+                <button type="button" class="btn btn-danger-soft" data-del-user="${esc(u.id)}" style="margin-inline-start:8px;">حذف</button></td>
+          </tr>`;
+      }).join("");
+    }
+
+    document.getElementById("accountsTableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del-user]");
+      if (!btn) return;
+      db = loadSmartRxData();
+      const id = btn.dataset.delUser;
+      const user = db.users.find(u => u.id === id);
+      if (!user || user.role === "ADMINISTRATOR") return;
+      const linked = db.prescriptions.some(rx => rx.patientId === id || rx.doctorId === id || rx.createdByPharmacist === id || rx.dispensedBy === id);
+      if (linked) {
+        alert("لا يمكن حذف هذا الحساب لأنه مرتبط بوصفات طبية. الحفاظ على السجل الطبي إلزامي.");
+        return;
+      }
+      if (!confirm(`حذف الحساب ${user.fullName} (${user.id}) نهائياً؟`)) return;
+      db.users = db.users.filter(u => u.id !== id);
+      delete db.doctors[id];
+      delete db.patients[id];
+      saveSmartRxData(db);
+      renderAccounts();
+      renderStats();
+    });
+
+    userSearchInput.addEventListener("input", renderAccounts);
+    roleFilterSelect.addEventListener("change", renderAccounts);
+
+    /* ---------- الأدوية ---------- */
+    const drugsTable = document.getElementById("drugsTableBody").closest("table");
+    drugsTable.insertAdjacentHTML("beforebegin",
+      `<input type="text" id="drugSearchInput" placeholder="ابحث في الأدوية بالاسم أو المادة الفعالة..." style="margin:12px 0 4px;" />`);
+    const drugSearchInput = document.getElementById("drugSearchInput");
+    drugSearchInput.addEventListener("input", renderDrugs);
+
+    function refreshClassOptions() {
+      const select = document.getElementById("classSelect");
+      const current = select.value;
+      const classes = new Set([...select.options].map(o => o.value));
+      db.medications.forEach(m => { if (m.classType) classes.add(m.classType); });
+      select.innerHTML = [...classes].sort().map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      if (current) select.value = current;
+    }
+
+    function renderDrugs() {
+      db = loadSmartRxData();
+      refreshClassOptions();
+      const q = drugSearchInput.value.trim().toLowerCase();
+      const list = db.medications.filter(d => !q || d.name.toLowerCase().includes(q) || d.ingredients.some(i => i.toLowerCase().includes(q)));
+      const shown = list.slice(0, DRUG_LIST_CAP);
+      document.getElementById("drugsTableBody").innerHTML = shown.map(d => `
+        <tr>
+          <td><strong>${esc(d.name)}</strong></td>
+          <td>${esc(d.ingredients.join(", "))}</td>
+          <td>${esc(d.maxDailyMg)} mg</td>
+          <td>${esc(d.classType)}</td>
+          <td><button type="button" class="btn btn-danger-soft" data-del-drug="${esc(d.name)}">حذف</button></td>
+        </tr>`).join("") + (list.length > shown.length
+          ? `<tr><td colspan="5" style="text-align:center;color:#64748b;">يُعرض ${shown.length} من ${list.length} — استعمل البحث لتضييق النتائج</td></tr>` : "");
+    }
+
+    document.getElementById("drugsTableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del-drug]");
+      if (!btn) return;
+      db = loadSmartRxData();
+      const name = btn.dataset.delDrug;
+      const inUse = db.prescriptions.some(rx => rx.status !== "DISPENSED" && rx.items.some(i => i.name === name));
+      const msg = inUse
+        ? `الدواء "${name}" موجود في وصفات لم تُصرف بعد، وحذفه سيجعل فحصها غير كامل. هل تريد الحذف رغم ذلك؟`
+        : `حذف الدواء "${name}" من القاعدة؟`;
+      if (!confirm(msg)) return;
+      db.medications = db.medications.filter(m => m.name !== name);
+      saveSmartRxData(db);
+      renderDrugs();
+      renderStats();
+      showMsg("drugsMsg", `تم حذف الدواء "${name}" من القاعدة الموحدة.`);
+    });
+
+    function validMed(m) {
+      return m && m.name && m.name.length <= 100 && m.ingredients.length > 0 && Number.isFinite(m.maxDailyMg) && m.maxDailyMg > 0;
+    }
+    const normClass = c => String(c || "GENERAL").trim().toUpperCase().replace(/\s+/g, "_");
+
+    document.getElementById("addDrugBtn").addEventListener("click", () => {
+      db = loadSmartRxData();
+      const name = document.getElementById("drugNameInput").value.trim();
+      const ingredients = document.getElementById("ingredientInput").value.split(",").map(s => s.trim()).filter(Boolean);
+      const maxDailyMg = Number(document.getElementById("maxDailyInput").value);
+      const classType = document.getElementById("classSelect").value;
+
+      if (!name || !ingredients.length) return showMsg("drugsMsg", "اسم الدواء والمواد الفعالة مطلوبة.");
+      if (!(maxDailyMg > 0)) return showMsg("drugsMsg", "الحد اليومي الأقصى يجب أن يكون رقماً أكبر من صفر.");
+      if (db.medications.some(m => m.name.toLowerCase() === name.toLowerCase())) return showMsg("drugsMsg", `الدواء "${name}" موجود مسبقاً.`);
+
+      db.medications.unshift({ name, ingredients, maxDailyMg, classType });
+      saveSmartRxData(db);
+      document.getElementById("drugNameInput").value = "";
+      document.getElementById("ingredientInput").value = "";
+      renderDrugs();
+      renderStats();
+      showMsg("drugsMsg", `تمت إضافة الدواء "${name}" وتحديث قاعدة الأدوية فوراً.`);
+    });
+
+    function parseImportedMeds(text, fileName) {
+      if (fileName.toLowerCase().endsWith(".json")) {
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(item => item && item.name).map(item => ({
+          name: String(item.name).trim(),
+          ingredients: Array.isArray(item.ingredients)
+            ? item.ingredients.map(x => String(x).trim()).filter(Boolean)
+            : String(item.ingredients || "").split(/[;,]/).map(x => x.trim()).filter(Boolean),
+          maxDailyMg: Number(item.maxDailyMg),
+          classType: normClass(item.classType)
+        }));
+      }
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const result = [];
+      lines.forEach((line, i) => {
+        const cols = line.split(",").map(c => c.trim().replace(/^"|"$/g, ""));
+        if (i === 0 && cols[0] && cols[0].toLowerCase() === "name") return;
+        if (!cols[0]) return;
+        result.push({
+          name: cols[0],
+          ingredients: (cols[1] || "").split(";").map(s => s.trim()).filter(Boolean),
+          maxDailyMg: Number(cols[2]),
+          classType: normClass(cols[3])
+        });
+      });
+      return result;
+    }
+
+    document.getElementById("importDrugsBtn").addEventListener("click", () => {
+      const file = document.getElementById("drugFileInput").files[0];
+      if (!file) return showMsg("drugsMsg", "يرجى اختيار ملف JSON أو CSV أولاً.");
+      if (file.size > 2 * 1024 * 1024) return showMsg("drugsMsg", "الملف كبير جداً (الحد الأقصى 2MB).");
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = parseImportedMeds(String(reader.result), file.name);
+          if (!imported.length) return showMsg("drugsMsg", "الملف فارغ أو صيغته غير متوافقة.");
+          db = loadSmartRxData();
+          let added = 0, skippedInvalid = 0, skippedDup = 0;
+          imported.forEach(med => {
+            if (!validMed(med)) { skippedInvalid++; return; }
+            if (db.medications.some(e => e.name.toLowerCase() === med.name.toLowerCase())) { skippedDup++; return; }
+            db.medications.push(med);
+            added++;
+          });
+          saveSmartRxData(db);
+          renderDrugs();
+          renderStats();
+          showMsg("drugsMsg", `تم استيراد ${added} دواء جديد من "${file.name}". تم تخطي ${skippedDup} مكرر و${skippedInvalid} سجل غير صالح (ينقصه اسم أو مادة فعالة أو حد يومي موجب).`);
+        } catch (err) {
+          showMsg("drugsMsg", "تعذر قراءة الملف. تأكد من صحة تنسيق JSON أو CSV.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    /* ---------- التفاعلات ---------- */
+    function renderInteractions() {
+      db = loadSmartRxData();
+      document.getElementById("interactionsTableBody").innerHTML = db.interactions.map((item, idx) => {
+        const badge = item.severity === "HIGH" ? "badge-high" : "badge-medium";
+        return `
+          <tr>
+            <td><strong>${esc(item.ing1)}</strong></td>
+            <td><strong>${esc(item.ing2)}</strong></td>
+            <td><span class="${badge}">${esc(item.severity)}</span></td>
+            <td>${esc(item.reason || "تفاعل دوائي مسجل")}</td>
+            <td><button type="button" class="btn btn-danger-soft" data-del-inter="${idx}">حذف</button></td>
+          </tr>`;
+      }).join("");
+    }
+
+    document.getElementById("interactionsTableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del-inter]");
+      if (!btn) return;
+      db = loadSmartRxData();
+      const idx = Number(btn.dataset.delInter);
+      if (!db.interactions[idx]) return;
+      if (!confirm("حذف هذا التفاعل من القاعدة؟ لن يتم التنبيه له بعد الآن.")) return;
+      db.interactions.splice(idx, 1);
+      saveSmartRxData(db);
+      renderInteractions();
+      showMsg("interactionsMsg", "تم حذف التفاعل الدوائي.");
+    });
+
+    document.getElementById("addInteractionBtn").addEventListener("click", () => {
+      db = loadSmartRxData();
+      const known = {};
+      db.medications.forEach(m => m.ingredients.forEach(i => { known[i.toLowerCase()] = i; }));
+      const raw1 = document.getElementById("ing1Input").value.trim();
+      const raw2 = document.getElementById("ing2Input").value.trim();
+      const severity = document.getElementById("interSeveritySelect").value;
+      const reason = document.getElementById("reasonInput").value.trim() || "تفاعل دوائي مسجل";
+
+      if (!raw1 || !raw2) return showMsg("interactionsMsg", "يرجى إدخال المادتين الفعالتين.");
+      if (raw1.toLowerCase() === raw2.toLowerCase()) return showMsg("interactionsMsg", "المادتان متطابقتان، اختر مادتين مختلفتين.");
+      const ing1 = known[raw1.toLowerCase()], ing2 = known[raw2.toLowerCase()];
+      if (!ing1 || !ing2) {
+        return showMsg("interactionsMsg", `المادة "${!ing1 ? raw1 : raw2}" غير موجودة كمادة فعالة في أي دواء بالكتالوج، لن يعمل التنبيه بها. أضفها لدواء أولاً أو صحّح الاسم.`);
+      }
+      if (db.interactions.some(i => sxPairKey(i.ing1, i.ing2) === sxPairKey(ing1, ing2))) {
+        return showMsg("interactionsMsg", "هذا التفاعل مسجل مسبقاً.");
+      }
+      db.interactions.push({ ing1, ing2, severity, reason });
+      saveSmartRxData(db);
+      ["ing1Input", "ing2Input", "reasonInput"].forEach(id => { document.getElementById(id).value = ""; });
+      renderInteractions();
+      showMsg("interactionsMsg", `تم تسجيل التفاعل بين (${ing1}) و (${ing2}).`);
+    });
+
+    renderStats();
+    renderAccounts();
+    renderDrugs();
+    renderInteractions();
+  </script>
+</body>
+</html>

@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فضاء الطبيب - SmartRx Clinic</title>
+  <style>
+    :root {
+      --bg-main: #f3f8fc;
+      --card-bg: #ffffff;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-soft: #e0f2fe;
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #dbeafe;
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+      --danger-border: #fecaca;
+      --warn-bg: #fffbeb;
+      --warn-text: #b45309;
+      --warn-border: #fde68a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .topbar {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.12rem;
+      color: var(--primary-dark);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: bold;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .role-badge {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .logout-btn {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid #cbd5e1;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .layout {
+      max-width: 1280px;
+      margin: 22px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 22px;
+    }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 18px rgba(2, 132, 199, 0.05);
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--primary-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+
+    .search-results {
+      margin-top: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .patient-option {
+      padding: 8px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      font-size: 0.86rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .patient-option:hover, .patient-option.selected {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    .new-patient-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      display: none;
+    }
+
+    .patient-meta {
+      margin-top: 12px;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.88rem;
+    }
+
+    .patient-meta div {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .chip-allergy {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .chip-med {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .inline-add {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      padding: 5px 9px;
+      font-size: 0.8rem;
+    }
+
+    .med-form-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 0.9fr 1fr 0.8fr auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .med-form-grid { grid-template-columns: 1fr; }
+    }
+
+    .med-search-box {
+      position: relative;
+    }
+
+    .med-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      background: #fff;
+      border: 1.5px solid var(--primary);
+      border-radius: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 30;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      display: none;
+    }
+
+    .med-item-option {
+      padding: 8px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+
+    .med-item-option:hover, .med-item-option.active {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .med-item-option small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+
+    th, td {
+      text-align: right;
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--primary-dark);
+    }
+
+    .feedback-msg {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback-ok {
+      display: block;
+      background: var(--teal-soft);
+      color: #065f46;
+      border: 1px solid #99f6e4;
+    }
+
+    .feedback-err {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .analysis-panel {
+      display: none;
+    }
+
+    .risk-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .risk-high {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .risk-medium {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .risk-low {
+      background: var(--teal-soft);
+      color: #065f46;
+      border: 1px solid #99f6e4;
+    }
+
+    .alert-item {
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      border-right: 4px solid;
+    }
+
+    .alert-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: #dc2626;
+    }
+
+    .alert-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: #d97706;
+    }
+
+    .alert-ok {
+      background: var(--teal-soft);
+      color: #065f46;
+      border-color: var(--teal);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">+</div>
+      <span>SmartRx Clinic | فضاء الطبيب</span>
+    </div>
+    <div class="nav-actions">
+      <span class="role-badge" id="doctorInfo">الطبيب</span>
+      <a href="login.html" class="logout-btn" onclick="localStorage.removeItem('smartrx_session')">تسجيل الخروج</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside>
+      <div class="card">
+        <div class="card-title">
+          <span>1. البحث عن مريض أو إضافة جديد</span>
+          <button type="button" class="btn btn-secondary" id="toggleNewPatientBtn">+ مريض جديد</button>
+        </div>
+
+        <label for="patientSearchInput">ابحث بالاسم أو المعرّف (ID)</label>
+        <input type="text" id="patientSearchInput" placeholder="اكتب اسم المريض أو رقمه..." />
+        <div class="search-results" id="patientSearchResults"></div>
+
+        <div class="new-patient-box" id="newPatientBox">
+          <div style="margin-bottom:8px;">
+            <label for="newPatName">الاسم الكامل للمريض</label>
+            <input type="text" id="newPatName" placeholder="مثال: سارة منصوري" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <div>
+              <label for="newPatDob">تاريخ الميلاد</label>
+              <input type="date" id="newPatDob" />
+            </div>
+            <div>
+              <label for="newPatGender">الجنس</label>
+              <select id="newPatGender">
+                <option value="ذكر">ذكر</option>
+                <option value="أنثى">أنثى</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="createPatientBtn" style="width:100%;">حفظ واختيار المريض</button>
+        </div>
+
+        <div class="patient-meta" id="patientMeta"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>حساسية هذا المريض فقط (UC03)</span></div>
+        <div class="chips" id="allergyList"></div>
+        <div class="inline-add">
+          <input type="text" id="newAllergyInput" placeholder="إضافة مادة مسببة للحساسية..." />
+          <button type="button" class="btn btn-secondary" id="addAllergyBtn">إضافة</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>علاجات هذا المريض النشطة (UC08)</span></div>
+        <div class="chips" id="historyList"></div>
+      </div>
+    </aside>
+
+    <section>
+      <div class="card">
+        <div class="card-title"><span>2. إعداد الوصفة الطبية (UC04 / UC25)</span></div>
+        <div class="med-form-grid">
+          <div class="med-search-box">
+            <label for="medSearchInput">ابحث عن الدواء أو المادة الفعالة</label>
+            <input type="text" id="medSearchInput" placeholder="اكتب اسم الدواء أو المادة..." autocomplete="off" />
+            <div class="med-dropdown" id="medSearchResults"></div>
+            <div id="doseHint" style="font-size:0.78rem; color:#0369a1; margin-top:4px;"></div>
+          </div>
+          <div>
+            <label for="dosageMgInput">الجرعة اليومية (mg)</label>
+            <input type="number" id="dosageMgInput" min="0.01" step="any" placeholder="مثال: 1500" />
+          </div>
+          <div>
+            <label for="freqInput">التكرار</label>
+            <input type="text" id="freqInput" maxlength="60" placeholder="مثال: مرتين يومياً" />
+          </div>
+          <div>
+            <label for="durationInput">المدة (أيام)</label>
+            <input type="number" id="durationInput" min="1" max="365" step="1" placeholder="مثال: 7" />
+          </div>
+          <button type="button" class="btn btn-secondary" id="addMedBtn">+ إدراج</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>اسم الدواء</th>
+              <th>الجرعة اليومية</th>
+              <th>التكرار</th>
+              <th>المدة</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="prescriptionTableBody"></tbody>
+        </table>
+
+        <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary" id="analyzeBtn">تحليل الوصفة الذكي (UC24)</button>
+          <button type="button" class="btn btn-secondary" id="savePrescriptionBtn">حفظ الوصفة وإرسالها للصيدلي</button>
+        </div>
+
+        <div id="doctorFeedback" class="feedback-msg"></div>
+      </div>
+
+      <div class="card analysis-panel" id="analysisPanel">
+        <div class="card-title"><span>3. نتائج التحليل والتنبيهات (UC18 / UC19)</span></div>
+        <div id="riskBanner" class="risk-header"></div>
+        <div id="alertsContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span id="doctorRxTitle">الوصفات التي أنشأها الطبيب الحالي فقط</span></div>
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الوصفة</th>
+              <th>المريض</th>
+              <th>الأدوية</th>
+              <th>الحالة</th>
+              <th>التاريخ</th>
+            </tr>
+          </thead>
+          <tbody id="doctorPrescriptionsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="medications_catalog.js"></script>
+  <script src="data.js"></script>
+  <script>
+    let db = loadSmartRxData();
+    const session = requireRole("DOCTOR");
+    const currentDoctorId = session.entityId;
+    if (!db.doctors[currentDoctorId]) {
+      const u = db.users.find(x => x.id === currentDoctorId);
+      db.doctors[currentDoctorId] = { id: u.id, name: u.fullName, specialization: u.specialization || "طب عام", licenseNumber: u.licenseNumber || "" };
+      saveSmartRxData(db);
+    }
+
+    let currentPatientId = null;
+    let draftItems = [];
+    let selectedMedObj = null;
+
+    const patientSearchInput = document.getElementById("patientSearchInput");
+    const patientSearchResults = document.getElementById("patientSearchResults");
+    const medSearchInput = document.getElementById("medSearchInput");
+    const medSearchResults = document.getElementById("medSearchResults");
+    const doctorFeedback = document.getElementById("doctorFeedback");
+    const doseHint = document.getElementById("doseHint");
+    const STATUS_LABELS = { SUBMITTED: "مرسلة للصيدلي", ANALYZED: "تم تحليلها", DISPENSED: "تم الصرف", CANCELLED: "ملغاة" };
+
+    function showFeedback(msg, isErr = false) {
+      doctorFeedback.className = `feedback-msg ${isErr ? "feedback-err" : "feedback-ok"}`;
+      doctorFeedback.textContent = msg;
+    }
+
+    function getSelectedPatient() {
+      db = loadSmartRxData();
+      const p = currentPatientId ? db.patients[currentPatientId] : null;
+      if (!p) showFeedback("يرجى اختيار مريض أو إنشاء ملف جديد أولاً.", true);
+      return p;
+    }
+
+    function updateDoseHint() {
+      doseHint.textContent = selectedMedObj ? sxDoseHint(selectedMedObj) : "";
+    }
+
+    function initDoctorHeader() {
+      const doc = db.doctors[currentDoctorId];
+      document.getElementById("doctorInfo").textContent = `${doc.name} (${doc.specialization})`;
+      document.getElementById("doctorRxTitle").textContent = `الوصفات التي أنشأها ${doc.name} فقط`;
+      document.getElementById("newPatDob").max = sxToday();
+    }
+
+    function renderMedSearchDropdown() {
+      db = loadSmartRxData();
+      const q = medSearchInput.value.trim().toLowerCase();
+      const matches = db.medications.filter(m =>
+        m.name.toLowerCase().includes(q) ||
+        m.ingredients.some(ing => ing.toLowerCase().includes(q)) ||
+        (m.classType && m.classType.toLowerCase().includes(q))
+      );
+
+      if (!matches.length) {
+        medSearchResults.innerHTML = `<div style="padding:10px 12px; font-size:0.84rem; color:#64748b;">لا يوجد دواء مطابق في الكتالوج الحالي</div>`;
+        medSearchResults.style.display = "block";
+        return;
+      }
+
+      medSearchResults.innerHTML = matches.slice(0, 40).map(m => `
+        <div class="med-item-option ${selectedMedObj && selectedMedObj.name === m.name ? "active" : ""}" data-med-name="${esc(m.name)}">
+          <strong>${esc(m.name)}</strong>
+          <small>المواد الفعالة: ${esc(m.ingredients.join(", "))} • الحد اليومي: ${esc(m.maxDailyMg)}mg</small>
+        </div>
+      `).join("");
+      medSearchResults.style.display = "block";
+
+      medSearchResults.querySelectorAll(".med-item-option").forEach(el => {
+        el.addEventListener("click", () => {
+          selectedMedObj = db.medications.find(m => m.name === el.dataset.medName) || null;
+          if (selectedMedObj) medSearchInput.value = selectedMedObj.name;
+          updateDoseHint();
+          medSearchResults.style.display = "none";
+        });
+      });
+    }
+
+    medSearchInput.addEventListener("focus", renderMedSearchDropdown);
+    medSearchInput.addEventListener("input", () => {
+      const typed = medSearchInput.value.trim().toLowerCase();
+      selectedMedObj = db.medications.find(m => m.name.toLowerCase() === typed) || null;
+      updateDoseHint();
+      renderMedSearchDropdown();
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".med-search-box")) medSearchResults.style.display = "none";
+    });
+
+    function renderPatientSearchList() {
+      db = loadSmartRxData();
+      const q = patientSearchInput.value.trim().toLowerCase();
+      const matches = Object.values(db.patients).filter(p =>
+        p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)
+      );
+
+      if (!matches.length) {
+        patientSearchResults.innerHTML = `<div style="padding:8px 12px; font-size:0.84rem; color:#64748b;">لا يوجد مريض مطابق — اضغط "+ مريض جديد"</div>`;
+        return;
+      }
+
+      patientSearchResults.innerHTML = matches.slice(0, 30).map(p => `
+        <div class="patient-option ${p.id === currentPatientId ? "selected" : ""}" data-pid="${esc(p.id)}">
+          <span>${esc(p.name)}</span>
+          <small>${esc(p.id)}</small>
+        </div>
+      `).join("");
+
+      patientSearchResults.querySelectorAll(".patient-option").forEach(el => {
+        el.addEventListener("click", () => {
+          currentPatientId = el.dataset.pid;
+          draftItems = [];
+          document.getElementById("analysisPanel").style.display = "none";
+          doctorFeedback.className = "feedback-msg";
+          renderPatientSearchList();
+          renderPatientSidebar();
+          renderDraftTable();
+        });
+      });
+    }
+
+    function renderPatientSidebar() {
+      db = loadSmartRxData();
+      const p = currentPatientId ? db.patients[currentPatientId] : null;
+      if (!p) {
+        document.getElementById("patientMeta").innerHTML = `<div style="color:#64748b;">لم يتم اختيار مريض بعد. ابحث عن مريض من القائمة أعلاه.</div>`;
+        document.getElementById("allergyList").innerHTML = "";
+        document.getElementById("historyList").innerHTML = "";
+        return;
+      }
+
+      document.getElementById("patientMeta").innerHTML = `
+        <div><span>المعرّف:</span><strong>${esc(p.id)}</strong></div>
+        <div><span>الاسم الكامل:</span><strong>${esc(p.name)}</strong></div>
+        <div><span>تاريخ الميلاد:</span><strong>${esc(p.dateOfBirth || "غير مسجل")}</strong></div>
+        <div><span>الجنس:</span><strong>${esc(p.gender || "غير مسجل")}</strong></div>
+      `;
+
+      document.getElementById("allergyList").innerHTML = p.allergies.length
+        ? p.allergies.map(a => `<span class="chip-allergy">${esc(a.substance)} (${esc(a.severity)})</span>`).join("")
+        : `<span style="font-size:0.84rem; color:#64748b;">لا توجد حساسية مسجلة لهذا المريض</span>`;
+
+      const activeTr = p.treatments.filter(t => sxIsTreatmentActive(t));
+      document.getElementById("historyList").innerHTML = activeTr.length
+        ? activeTr.map(t => `<span class="chip-med">${esc(t.drug)} (${esc(t.startDate)} → ${esc(t.endDate || "مستمر")})</span>`).join("")
+        : `<span style="font-size:0.84rem; color:#64748b;">لا توجد علاجات نشطة مسجلة</span>`;
+    }
+
+    function renderDraftTable() {
+      const tbody = document.getElementById("prescriptionTableBody");
+      if (!draftItems.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b;">أضف دواءً لإعداد الوصفة</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = draftItems.map((item, idx) => `
+        <tr>
+          <td><strong>${esc(item.name)}</strong></td>
+          <td>${esc(item.dosageMg)} mg/يوم</td>
+          <td>${esc(item.frequency)}</td>
+          <td>${esc(item.durationDays)} أيام</td>
+          <td><button type="button" class="btn btn-danger-soft" onclick="removeDraftItem(${idx})">حذف</button></td>
+        </tr>
+      `).join("");
+    }
+
+    window.removeDraftItem = function(idx) {
+      draftItems.splice(idx, 1);
+      renderDraftTable();
+    };
+
+    function renderDoctorPrescriptions() {
+      db = loadSmartRxData();
+      const myRx = db.prescriptions.filter(rx => rx.doctorId === currentDoctorId);
+      const tbody = document.getElementById("doctorPrescriptionsBody");
+      if (!myRx.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b;">لا توجد وصفات مسجلة لهذا الطبيب</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = myRx.map(rx => {
+        const pName = db.patients[rx.patientId]?.name || rx.patientId;
+        const medsText = rx.items.map(i => `${i.name} (${i.dosageMg}mg)`).join("، ");
+        return `
+          <tr>
+            <td><strong>${esc(rx.id)}</strong></td>
+            <td>${esc(pName)} (${esc(rx.patientId)})</td>
+            <td>${esc(medsText)}</td>
+            <td>${esc(STATUS_LABELS[rx.status] || rx.status)}</td>
+            <td>${esc(rx.date)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAnalysis(p, result) {
+      document.getElementById("analysisPanel").style.display = "block";
+      const riskBanner = document.getElementById("riskBanner");
+      riskBanner.className = `risk-header ${result.cls}`;
+      riskBanner.innerHTML = `<span>مستوى الخطر (${esc(p.name)}): ${esc(result.level)}</span><span>${esc(result.score)} / 100</span>`;
+      document.getElementById("alertsContainer").innerHTML = result.alerts
+        .map(a => `<div class="alert-item alert-${esc(a.type)}">${esc(a.text)}</div>`).join("");
+    }
+
+    patientSearchInput.addEventListener("input", renderPatientSearchList);
+
+    document.getElementById("toggleNewPatientBtn").addEventListener("click", () => {
+      const box = document.getElementById("newPatientBox");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    });
+
+    document.getElementById("createPatientBtn").addEventListener("click", () => {
+      const name = document.getElementById("newPatName").value.trim();
+      const dob = document.getElementById("newPatDob").value;
+      const gender = document.getElementById("newPatGender").value;
+      if (name.length < 3) return showFeedback("يرجى إدخال اسم المريض الكامل (3 أحرف على الأقل).", true);
+      if (!dob) return showFeedback("تاريخ ميلاد المريض مطلوب.", true);
+      if (dob > sxToday()) return showFeedback("تاريخ الميلاد لا يمكن أن يكون في المستقبل.", true);
+
+      db = loadSmartRxData();
+      const newId = generateUniqueId("PAT");
+      db.patients[newId] = { id: newId, name, dateOfBirth: dob, gender, allergies: [], treatments: [] };
+      saveSmartRxData(db);
+
+      currentPatientId = newId;
+      draftItems = [];
+      document.getElementById("newPatName").value = "";
+      document.getElementById("newPatDob").value = "";
+      document.getElementById("newPatientBox").style.display = "none";
+      renderPatientSearchList();
+      renderPatientSidebar();
+      renderDraftTable();
+      showFeedback(`تم إنشاء ملف المريض "${name}" (${newId}) بنجاح.`);
+    });
+
+    document.getElementById("addAllergyBtn").addEventListener("click", () => {
+      const p = getSelectedPatient();
+      if (!p) return;
+      const val = document.getElementById("newAllergyInput").value.trim();
+      if (val.length < 3 || val.length > 60) return showFeedback("اسم المادة المسببة للحساسية يجب أن يكون بين 3 و60 حرفاً.", true);
+      if (p.allergies.some(a => a.substance.toLowerCase() === val.toLowerCase())) {
+        return showFeedback(`الحساسية "${val}" مسجلة مسبقاً لهذا المريض.`, true);
+      }
+      p.allergies.push({ substance: val, reaction: "مسجلة من الطبيب", severity: "HIGH" });
+      saveSmartRxData(db);
+      document.getElementById("newAllergyInput").value = "";
+      renderPatientSidebar();
+      showFeedback(`تمت إضافة الحساسية "${val}" لملف ${p.name} فقط.`);
+    });
+
+    document.getElementById("addMedBtn").addEventListener("click", () => {
+      db = loadSmartRxData();
+      const typedName = medSearchInput.value.trim().toLowerCase();
+      const medObj = selectedMedObj || db.medications.find(m => m.name.toLowerCase() === typedName);
+      const dosageMg = Number(document.getElementById("dosageMgInput").value);
+      const frequency = document.getElementById("freqInput").value.trim();
+      const durationDays = Number(document.getElementById("durationInput").value);
+
+      if (!medObj) return showFeedback("يرجى اختيار دواء من قائمة البحث.", true);
+      if (!Number.isFinite(dosageMg) || dosageMg <= 0) return showFeedback("يرجى تحديد جرعة يومية صحيحة (mg).", true);
+      if (!frequency || frequency.length > 60) return showFeedback("يرجى تحديد التكرار (مثال: مرتين يومياً).", true);
+      if (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > 365) return showFeedback("المدة يجب أن تكون عدداً صحيحاً بين 1 و365 يوماً.", true);
+
+      draftItems.push({ name: medObj.name, dosageMg, frequency, durationDays });
+      renderDraftTable();
+      showFeedback(`تمت إضافة ${medObj.name} إلى الوصفة.`);
+      medSearchInput.value = "";
+      selectedMedObj = null;
+      updateDoseHint();
+      document.getElementById("dosageMgInput").value = "";
+    });
+
+    document.getElementById("analyzeBtn").addEventListener("click", () => {
+      const p = getSelectedPatient();
+      if (!p) return;
+      if (!draftItems.length) return showFeedback("أضف دواءً واحداً على الأقل قبل التحليل.", true);
+      renderAnalysis(p, evaluatePrescriptionSafety(db, p, draftItems));
+    });
+
+    document.getElementById("savePrescriptionBtn").addEventListener("click", () => {
+      const p = getSelectedPatient();
+      if (!p) return;
+      if (!draftItems.length) return showFeedback("لا يمكن حفظ وصفة فارغة.", true);
+
+      const result = evaluatePrescriptionSafety(db, p, draftItems);
+      renderAnalysis(p, result);
+      if (result.blocking && !confirm("⚠️ التحليل أظهر خطراً مرتفعاً (حساسية أو تفاعل خطير أو جرعة زائدة).\nهل أنت متأكد أنك تريد حفظ الوصفة وإرسالها رغم ذلك؟")) {
+        return showFeedback("لم يتم حفظ الوصفة. راجع التنبيهات وعدّل الأدوية.", true);
+      }
+
+      const newRx = {
+        id: generateUniqueId("RX"),
+        doctorId: currentDoctorId,
+        patientId: currentPatientId,
+        date: sxToday(),
+        status: "SUBMITTED",
+        riskAtSubmit: { score: result.score, level: result.level },
+        items: draftItems.map(i => ({ ...i }))
+      };
+      db.prescriptions.unshift(newRx);
+      syncTreatmentsForRx(db, newRx);
+      saveSmartRxData(db);
+
+      draftItems = [];
+      renderDraftTable();
+      renderPatientSidebar();
+      renderDoctorPrescriptions();
+      showFeedback(`تم حفظ الوصفة ${newRx.id} للمريض ${p.name} وإرسالها للصيدلي.`);
+    });
+
+    initDoctorHeader();
+    renderPatientSearchList();
+    renderPatientSidebar();
+    renderDraftTable();
+    renderDoctorPrescriptions();
+  </script>
+</body>
+</html>

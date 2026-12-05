@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فضاء المريض - SmartRx Clinic</title>
+  <style>
+    :root {
+      --bg-main: #f3f8fc;
+      --card-bg: #ffffff;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-soft: #e0f2fe;
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #dbeafe;
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+      --danger-border: #fecaca;
+      --warn-bg: #fffbeb;
+      --warn-text: #b45309;
+      --warn-border: #fde68a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .topbar {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.12rem;
+      color: var(--primary-dark);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: bold;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .role-badge {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .logout-btn {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid #cbd5e1;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .layout {
+      max-width: 1280px;
+      margin: 22px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 22px;
+    }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 18px rgba(2, 132, 199, 0.05);
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--primary-soft);
+    }
+
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    .form-row { margin-bottom: 12px; }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .allergy-add-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.9fr auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .allergy-add-grid { grid-template-columns: 1fr; }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+
+    th, td {
+      text-align: right;
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--primary-dark);
+    }
+
+    .severity-high {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .severity-medium {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .notice-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--teal-soft);
+      color: #065f46;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">+</div>
+      <span>SmartRx Clinic | فضاء المريض</span>
+    </div>
+    <div class="nav-actions">
+      <span class="role-badge" id="patientInfo">المريض</span>
+      <a href="login.html" class="logout-btn" onclick="localStorage.removeItem('smartrx_session')">تسجيل الخروج</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside>
+      <div class="card">
+        <div class="card-title">الملف الطبي الشخصي (UC02)</div>
+        <form id="profileForm">
+          <div class="form-row">
+            <label for="fullNameInput">الاسم الكامل</label>
+            <input type="text" id="fullNameInput" required />
+          </div>
+          <div class="form-row">
+            <label for="dobInput">تاريخ الميلاد</label>
+            <input type="date" id="dobInput" required />
+          </div>
+          <div class="form-row">
+            <label for="genderSelect">الجنس</label>
+            <select id="genderSelect">
+              <option value="ذكر">ذكر</option>
+              <option value="أنثى">أنثى</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">حفظ بيانات الملف</button>
+        </form>
+        <div id="profileNotice" class="notice-banner"></div>
+      </div>
+    </aside>
+
+    <section>
+      <div class="card">
+        <div class="card-title" id="allergySectionTitle">سجل الحساسية الخاصة بي (UC03)</div>
+
+        <div class="allergy-add-grid">
+          <div>
+            <label for="substanceInput">المادة الفعالة / الدواء</label>
+            <input type="text" id="substanceInput" placeholder="مثال: Penicillin" />
+          </div>
+          <div>
+            <label for="reactionInput">رد الفعل التحسسي</label>
+            <input type="text" id="reactionInput" placeholder="مثال: طفح جلدي" />
+          </div>
+          <div>
+            <label for="severitySelect">الخطورة</label>
+            <select id="severitySelect">
+              <option value="HIGH">عالية (HIGH)</option>
+              <option value="MEDIUM" selected>متوسطة (MEDIUM)</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-secondary" id="addAllergyRecordBtn">+ إضافة</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>المادة</th>
+              <th>رد الفعل</th>
+              <th>الخطورة</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="allergiesTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="historySectionTitle">وصفاتي وعلاجاتي فقط (UC08)</div>
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الوصفة</th>
+              <th>الطبيب</th>
+              <th>التاريخ</th>
+              <th>الأدوية</th>
+            </tr>
+          </thead>
+          <tbody id="patientPrescriptionsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="medications_catalog.js"></script>
+  <script src="data.js"></script>
+  <script>
+    let db = loadSmartRxData();
+    const session = requireRole("PATIENT");
+    const currentPatientId = session.entityId;
+    if (!db.patients[currentPatientId]) {
+      const u = db.users.find(x => x.id === currentPatientId);
+      db.patients[currentPatientId] = { id: u.id, name: u.fullName, dateOfBirth: u.dateOfBirth || "", gender: u.gender || "ذكر", allergies: [], treatments: [] };
+      saveSmartRxData(db);
+    }
+    document.getElementById("dobInput").max = sxToday();
+
+    function showNotice(text, isErr = false) {
+      const notice = document.getElementById("profileNotice");
+      notice.style.display = "block";
+      notice.style.background = isErr ? "#fef2f2" : "";
+      notice.style.color = isErr ? "#b91c1c" : "";
+      notice.textContent = text;
+    }
+
+    function renderAll() {
+      db = loadSmartRxData();
+      const p = db.patients[currentPatientId];
+      if (!p) return;
+
+      document.getElementById("patientInfo").textContent = `${p.name} (${p.id})`;
+      document.getElementById("fullNameInput").value = p.name;
+      document.getElementById("dobInput").value = p.dateOfBirth;
+      document.getElementById("genderSelect").value = p.gender || "ذكر";
+
+      document.getElementById("allergySectionTitle").textContent = `سجل الحساسية الخاصة بـ ${p.name} فقط (UC03)`;
+      document.getElementById("historySectionTitle").textContent = `الوصفات الخاصة بـ ${p.name} فقط (UC08)`;
+
+      const allergyTbody = document.getElementById("allergiesTableBody");
+      if (!p.allergies.length) {
+        allergyTbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b;">لا توجد حساسيات مسجلة لهذا المريض</td></tr>`;
+      } else {
+        allergyTbody.innerHTML = p.allergies.map((a, idx) => {
+          const badge = a.severity === "HIGH" ? "severity-high" : "severity-medium";
+          const label = a.severity === "HIGH" ? "عالية" : "متوسطة";
+          return `
+            <tr>
+              <td><strong>${esc(a.substance)}</strong></td>
+              <td>${esc(a.reaction || "غير محدد")}</td>
+              <td><span class="${badge}">${label}</span></td>
+              <td><button type="button" class="btn btn-danger-soft" onclick="deleteAllergy(${idx})">حذف</button></td>
+            </tr>`;
+        }).join("");
+      }
+
+      const myPrescriptions = db.prescriptions.filter(rx => rx.patientId === currentPatientId);
+      const rxTbody = document.getElementById("patientPrescriptionsBody");
+      if (!myPrescriptions.length) {
+        rxTbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b;">لا توجد وصفات مسجلة لهذا المريض</td></tr>`;
+      } else {
+        rxTbody.innerHTML = myPrescriptions.map(rx => {
+          const docName = db.doctors[rx.doctorId]?.name || (rx.createdByPharmacist ? "الصيدلية" : "—");
+          const meds = rx.items.map(i => `${i.name} (${i.dosageMg}mg/يوم)`).join("، ");
+          return `
+            <tr>
+              <td><strong>${esc(rx.id)}</strong></td>
+              <td>${esc(docName)}</td>
+              <td>${esc(rx.date)}</td>
+              <td>${esc(meds)}</td>
+            </tr>`;
+        }).join("");
+      }
+    }
+
+    window.deleteAllergy = function(idx) {
+      db = loadSmartRxData();
+      if (!db.patients[currentPatientId].allergies[idx]) return;
+      if (!confirm("حذف هذه الحساسية من سجلك؟ سيؤثر ذلك على فحص أمان وصفاتك القادمة.")) return;
+      db.patients[currentPatientId].allergies.splice(idx, 1);
+      saveSmartRxData(db);
+      renderAll();
+    };
+
+    document.getElementById("profileForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("fullNameInput").value.trim();
+      const dob = document.getElementById("dobInput").value;
+      if (name.length < 3) return showNotice("الاسم الكامل قصير جداً.", true);
+      if (!dob || dob > sxToday()) return showNotice("تاريخ الميلاد غير صالح.", true);
+
+      db = loadSmartRxData();
+      const p = db.patients[currentPatientId];
+      p.name = name;
+      p.dateOfBirth = dob;
+      p.gender = document.getElementById("genderSelect").value;
+      const u = db.users.find(x => x.id === currentPatientId);
+      if (u) { u.fullName = name; u.dateOfBirth = dob; u.gender = p.gender; }
+      saveSmartRxData(db);
+
+      const s = getSmartRxSession();
+      if (s) { s.fullName = name; localStorage.setItem(SX_SESSION_KEY, JSON.stringify(s)); }
+      renderAll();
+      showNotice(`تم حفظ بيانات ${p.name} فقط.`);
+    });
+
+    document.getElementById("addAllergyRecordBtn").addEventListener("click", () => {
+      const substance = document.getElementById("substanceInput").value.trim();
+      const reaction = document.getElementById("reactionInput").value.trim();
+      const severity = document.getElementById("severitySelect").value;
+      if (substance.length < 3 || substance.length > 60) return showNotice("اسم المادة يجب أن يكون بين 3 و60 حرفاً.", true);
+
+      db = loadSmartRxData();
+      const p = db.patients[currentPatientId];
+      if (p.allergies.some(a => a.substance.toLowerCase() === substance.toLowerCase())) return showNotice(`"${substance}" مسجلة مسبقاً.`, true);
+      p.allergies.push({ substance, reaction: reaction.slice(0, 120), severity });
+      saveSmartRxData(db);
+      document.getElementById("substanceInput").value = "";
+      document.getElementById("reactionInput").value = "";
+      renderAll();
+      showNotice(`تمت إضافة الحساسية "${substance}".`);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
